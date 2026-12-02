@@ -253,12 +253,24 @@ header.top{position:fixed;top:14px;left:16px;right:16px;max-width:calc(100vw - 3
 .formmsg[hidden]{display:none}
 .veil{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .42s ease;background:radial-gradient(circle at 50% 55%,#f3ffe9 0%,#7dffc8 30%,#1d5f3e 75%,#0a2418 100%)}
 .veil.on{opacity:1}
+.landglow{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 52%,rgba(255,236,190,.55) 0%,rgba(255,196,140,.22) 22%,rgba(180,150,255,.10) 46%,rgba(20,20,60,0) 70%);transition:opacity .9s ease}
+.landglow.on{opacity:1;transition:opacity .35s ease}
+.fridge-month{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:-4px 0 10px}
+.fridge-sec{margin:12px 0 4px}
+.fridge-sec h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.fridge-sec h3 i{display:inline-block;width:10px;height:10px;border-radius:50%;box-shadow:inset -2px -2px 0 rgba(0,0,0,.18)}
+.fridge-pin{background:#fbf5e6;color:#1b1f3a;border-radius:4px;padding:8px 10px;margin:0 0 6px;box-shadow:0 1px 0 rgba(0,0,0,.12);transform:rotate(var(--r,0deg))}
+.fridge-pin b{display:block;font-size:13px}
+.fridge-pin small{display:block;font-size:11px;color:#4a4f6a;margin-top:2px}
+.fridge-pin p{margin:4px 0 0;font-size:12px;line-height:1.4;color:#2a2f4a}
+.fridge-pin a{color:#1f3f8a;font-weight:700;font-size:12px}
+.fridge-empty{font-size:12px;color:var(--muted);margin:0 0 6px}
 </style>
 </head>
 <body>
 <canvas id="scene" aria-label="A 3D front porch at dusk. Use the Porch list button to visit each spot."></canvas>
 <div class="grain" aria-hidden="true"></div>
-<div class="veil" id="veil" aria-hidden="true"></div>
+<div class="veil" id="veil" aria-hidden="true"></div><div class="landglow" id="landGlow" aria-hidden="true"></div>
 <div id="labels"></div>
 <div id="tv" class="tv" aria-label="Porch TV"></div>
 <div class="mapview" id="mapView" role="dialog" aria-modal="true" aria-labelledby="mapTitle" hidden>
@@ -439,6 +451,19 @@ const lockedCard = (key) => ({eyebrow: 'Members only',
   body: () => `${(SPOTS[key].body().match(/<p>[\s\S]*?<\/p>/) || [''])[0]}<p>The house, the backyard and the corn maze are open to everyone. Members of the Virtual Porch also get the magical greenhouse, the storytelling woods, the amphitheater, the underground archive, every song bubble map and more recipes.</p>
       <div class="acts">${act('Become a Rocking Chair Regular', LINKS.patreon, '$3/mo · Patreon', 'warm')}${memberBtn()}</div>`});
 /* ===== What each spot says. Draft wording: rewrite in your own voice. ===== */
+/* ===== The fridge board: what's going on this month. Edit these lists to update the fridge.
+   Each item: {title:'', when:'', where:'', note:'', link:''} (only title is required). An empty list shows "Nothing pinned yet". ===== */
+const FRIDGE = {
+  month: 'December 2026',
+  grants: [
+    {title:'Public Domain Film Contest (Internet Archive)', when:'Due January 7, 2027', note:'Make a short film, up to 4 minutes, from public domain works. This year the focus is on works published in 1931.', link:''},
+  ],
+  events: [],
+  festivals: [],
+  artists: [],
+};
+const fesc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fridgeList = (items) => items.length ? items.map((it, i) => `<div class="fridge-pin" style="--r:${[-.8,.6,-.3,.9][i%4]}deg"><b>${fesc(it.title)}</b>${it.when || it.where ? `<small>${fesc([it.when, it.where].filter(Boolean).join(' · '))}</small>` : ''}${it.note ? `<p>${fesc(it.note)}</p>` : ''}${it.link ? `<a href="${fesc(it.link)}" target="_blank" rel="noopener">Learn more ↗</a>` : ''}</div>`).join('') : '<p class="fridge-empty">Nothing pinned yet. Check back soon.</p>';
 const SPOTS = {
   jambud: {name:'Jam Bud guide', eyebrow:'Front steps', title:'Tune up with Banjo Jam BUD',
     body:()=>`<p>Headed to a jam? I'll show you how to tune up, what the tuning is called, and the chords you'll need, right on your phone. Banjo Jam BUD is free, made for beginners and the jam circles that welcome them.</p>
@@ -534,12 +559,19 @@ const SPOTS = {
   indigo: {name:'Indigo dyeing', yard:true, eyebrow:'Out back', title:'Three aunties and an indigo vat',
     body:()=>`<p>Three aunties are dyeing cloth in an indigo vat, folding and tying it first so the blue takes in patterns.</p>
       <p>In the 1700s, indigo was one of colonial South Carolina's biggest cash crops. Enslaved Africans grew it and did the hard work of turning the leaves into dye, and indigo dyeing already had deep roots in West Africa. Along the Gullah Geechee Cultural Heritage Corridor, from North Carolina to Florida, that memory lives on. So does haint blue, the pale blue painted on porch ceilings to keep haints away, like the ceiling on my front porch.</p>`},
+  fridge: {name:'Fridge board', room:true, eyebrow:'Kitchen fridge', title:'What\'s on the fridge',
+    body:()=>`<div class="fridge-month">${fesc(FRIDGE.month)}</div><p>Everything held up with a magnet this month: money for your music and studies, things to go to, and folks worth knowing.</p>
+      <div class="fridge-sec"><h3><i style="background:#f2a93b"></i>Scholarships and grants</h3>${fridgeList(FRIDGE.grants)}</div>
+      <div class="fridge-sec"><h3><i style="background:#ff6fa8"></i>Events</h3>${fridgeList(FRIDGE.events)}</div>
+      <div class="fridge-sec"><h3><i style="background:#8fd6d0"></i>Festivals</h3>${fridgeList(FRIDGE.festivals)}</div>
+      <div class="fridge-sec"><h3><i style="background:#b79ad8"></i>Artist spotlights</h3>${fridgeList(FRIDGE.artists)}</div>
+      <div class="acts"><button class="act" type="button" data-go="stove">Check on the soup<span>Kitchen</span></button><button class="act" type="button" data-go="inside">Back to the parlor<span>Parlor</span></button></div>`},
   musicwall: {name:'Music wall', room:true, eyebrow:'The parlor', title:'The music wall',
     body:()=>`<p>The front wall of the parlor is a little music museum: a fiddle, an open-back banjo, a closed-back banjo, a guitar, an accordion and a washboard, the kind of instruments you hear at old-time jams and folk gatherings.</p>`},
   inside: {name:'Step inside', room:true, eyebrow:'The parlor', title:'Come on in',
     body:()=>`<p>Make yourself at home. The porch TV plays old-time musicians, dancers and cloggers on a loop. Press play on the TV and sit a while.</p>
       ${!PLAYLIST ? '' : CAN_EMBED ? '' : '<p style="color:var(--muted)">The TV plays on genellonbanjo.com. In this preview it shows a test screen.</p>'}
-      <div class="acts"><button class="act" type="button" data-go="couch">Sit on the couch<span>Watch TV</span></button><button class="act" type="button" data-go="songs">Visit the song map table<span>Song maps</span></button><button class="act" type="button" data-go="stove">Go to the kitchen<span>Soup's on</span></button>${act('Watch the playlist on YouTube', PLAYLIST ? 'https://www.youtube.com/playlist?list=' + PLAYLIST : '', 'YouTube')}<button class="act" type="button" id="backOut">Back out to the porch<span>Porch</span></button></div>`},
+      <div class="acts"><button class="act" type="button" data-go="couch">Sit on the couch<span>Watch TV</span></button><button class="act" type="button" data-go="songs">Visit the song map table<span>Song maps</span></button><button class="act" type="button" data-go="stove">Go to the kitchen<span>Soup's on</span></button><button class="act" type="button" data-go="fridge">Check the fridge board<span>This month</span></button>${act('Watch the playlist on YouTube', PLAYLIST ? 'https://www.youtube.com/playlist?list=' + PLAYLIST : '', 'YouTube')}<button class="act" type="button" id="backOut">Back out to the porch<span>Porch</span></button></div>`},
   couch: {name:'Sit on couch', room:true, eyebrow:'The couch', title:'Have a seat',
     body:()=>`<p>Kick back and watch a while.${PLAYLIST && CAN_EMBED ? ' Press play on the TV.' : ''}</p>
       <div class="acts">${PLAYLIST && CAN_EMBED ? '<button class="act" type="button" id="tvPrev">◀ Previous video<span>Bottom dial</span></button><button class="act" type="button" id="tvNext">Next video ▶<span>Top dial</span></button>' : ''}<button class="act" type="button" id="getUp">Get up<span>Parlor</span></button><button class="act" type="button" data-go="stove">Check on the soup<span>Kitchen</span></button></div>`},
@@ -557,7 +589,7 @@ const SPOTS = {
 };
 const PLAYLIST = (LINKS.tvPlaylist.match(/[?&]list=([\w-]+)/) || [null, LINKS.tvPlaylist.trim()])[1];
 const CAN_EMBED = /(^|\.)genellonbanjo\.com$/.test(location.hostname) || location.hostname === 'localhost' || location.protocol === 'file:';
-const ORDER = ['inside','couch','songs','stove','coffee','backporch','braids','market','indigo','corn','amphi','greenhouse','sirens','archive','jambud','porchbud','chair','tea','banjo','cats'];
+const ORDER = ['inside','couch','songs','stove','coffee','fridge','backporch','braids','market','indigo','corn','amphi','greenhouse','sirens','archive','jambud','porchbud','chair','tea','banjo','cats'];
 
 /* ===== UI ===== */
 const card = document.getElementById('card'), cardInner = document.getElementById('cardInner');
@@ -1172,7 +1204,7 @@ document.getElementById('goBtn').onclick = () => {
     const head = pivot(c, 0, .2, .17); rm(head, new THREE.SphereGeometry(.08,8,6), b); rm(head, new THREE.ConeGeometry(.03,.12,4), b, 0,-.01,.1).rotation.x = Math.PI/2;
     rm(c, new THREE.BoxGeometry(.12,.02,.22), b, 0,.07,-.26).rotation.x = .3;
     crows.push({head, ph:Math.random()*9}); return c; }
-  crow(scene, 0, 7.18, -.6, .4); crow(scene, 9.2, 4.0, -1.6, -.6); crow(scene, 12.4, 4.5, -2.8, -1.4);
+  crow(scene, 0, 7.56, -.6, .4); crow(scene, 9.2, 4.0, -1.6, -.6); crow(scene, 12.4, 4.5, -2.8, -1.4);
   // agave by the path and in the field
   [[2.4,7.2,1],[-2.6,9.4,1.2],[3.4,11.8,.9],[-7.5,6,1.3],[8,7.5,1.1],[-4.5,13,1]].forEach(([x,z,k]) => { const g = pivot(scene, x, 0, z); g.scale.setScalar(k); const m = rmat(0x5d9488);
     for (let i=0;i<13;i++){ const a = i/13*Math.PI*2 + (i%2)*.2, lf = pivot(g); lf.rotation.y = a; const bl = rm(lf, new THREE.ConeGeometry(.09, 1.1, 3), m, 0, .45, .32); bl.rotation.x = .55 + (i%3)*.18; bl.scale.z = .35; } });
@@ -1203,6 +1235,7 @@ document.getElementById('goBtn').onclick = () => {
   { const g = new THREE.Shape(); g.moveTo(-6.2,0); g.lineTo(0,2.6); g.lineTo(6.2,0); const gm = rm(H, new THREE.ExtrudeGeometry(g, {depth:WT, bevelEnabled:false}), clap, 0, top, -WT/2);
     const r1 = rm(H, new THREE.BoxGeometry(7.2, .14, 6.4), roofM, -3.05, top+1.35, -2.9); r1.rotation.z = .4;
     const r2 = rm(H, new THREE.BoxGeometry(7.2, .14, 6.4), roofM, 3.05, top+1.35, -2.9); r2.rotation.z = -.4;
+    rm(H, new THREE.BoxGeometry(.34, .1, 6.5), rmat(0x8a3f2c), 0, top+2.83, -2.9); // ridge cap
     for (const r of [r1, r2]) for (let i=0;i<14;i++){ const rib = rm(r, new THREE.BoxGeometry(.05, .05, 6.4), rmat(0x8a3f2c), -3.4 + i*.52, .09, 0); rib.castShadow = false; }
     // round attic vent with a resist-dot ring
     rm(H, new THREE.CylinderGeometry(.42,.42,.06,24), new THREE.MeshStandardMaterial({color:0xffc27a, emissive:0xffa04a, emissiveIntensity:.8}), 0, top+1.15, .1).rotation.x = Math.PI/2;
@@ -1212,6 +1245,17 @@ document.getElementById('goBtn').onclick = () => {
   rm(H, new THREE.BoxGeometry(WT, top-.6, 6.2), clap, -6.2, (top+.6)/2, -3.1); rm(H, new THREE.BoxGeometry(WT, top-.6, 6.2), clap, 6.2, (top+.6)/2, -3.1);
   rm(H, new THREE.BoxGeometry(5.3, top-.6, WT), clap, -3.55, (top+.6)/2, -6.2); rm(H, new THREE.BoxGeometry(6.1, top-.6, WT), clap, 3.15, (top+.6)/2, -6.2); rm(H, new THREE.BoxGeometry(1.0, top-2.86, WT), clap, -.4, (top+2.86)/2, -6.2); // back wall with the back door opening x[-.9,.1]
   rm(H, new THREE.BoxGeometry(12.4, .6, 6.2), woodDark, 0, .3, -3.1);
+  { // the back gable is a glass skylight window: tinted glass in a sunburst frame, with a soft glowing edge
+    const gs = new THREE.Shape(); gs.moveTo(-6.05,0); gs.lineTo(0,2.52); gs.lineTo(6.05,0); gs.lineTo(-6.05,0);
+    const glass = new THREE.MeshStandardMaterial({color:0xaee9ff, emissive:0x2a5a7a, emissiveIntensity:.35, metalness:.5, roughness:.06, transparent:true, opacity:.24, side:THREE.DoubleSide, depthWrite:false});
+    const gl = rm(H, new THREE.ShapeGeometry(gs), glass, 0, top, -6.2); gl.castShadow = false; gl.receiveShadow = false; gl.renderOrder = 2;
+    const fm = rmat(0xf3e6c8, {metalness:.3, roughness:.4}), glow = new THREE.MeshBasicMaterial({color:0x8fd6d0});
+    const bar = (x0, y0, x1, y1, w, m, dz) => { const L = Math.hypot(x1-x0, y1-y0), b = rm(H, new THREE.BoxGeometry(L, w, .07), m, (x0+x1)/2, top + (y0+y1)/2, -6.2 + dz); b.rotation.z = Math.atan2(y1-y0, x1-x0); b.castShadow = false; return b; };
+    bar(-6.2, 0, 0, 2.6, .1, fm, 0); bar(0, 2.6, 6.2, 0, .1, fm, 0); bar(-6.2, .02, 6.2, .02, .1, fm, 0);
+    bar(-6.05, .1, 0, 2.62, .025, glow, -.05); bar(0, 2.62, 6.05, .1, .025, glow, -.05);
+    for (const f of [.2, .4, .6, .8]) for (const sd of [-1, 1]) bar(0, .05, sd*(6.2 - 6.2*f), 2.6*f, .05, fm, 0); // sunburst mullions
+    const hub = rm(H, new THREE.CylinderGeometry(.42, .42, .08, 24, 1, false, 0, Math.PI), fm, 0, top + .02, -6.2); hub.rotation.x = Math.PI/2; hub.rotation.y = Math.PI; hub.castShadow = false;
+    const ring = rm(H, new THREE.TorusGeometry(1.25, .03, 6, 40, Math.PI), glow, 0, top + .03, -6.25); ring.castShadow = false; }
   // parlor: a full room behind the front wall, seen through the window and the screen door
   const tvScreens = []; let TVDIM = {SW:.88, SH:.66}; const ROOM = {};
   { const P = pivot(H);
@@ -1433,6 +1477,24 @@ document.getElementById('goBtn').onclick = () => {
       cups.forEach((c,ci) => { c.steam = []; for (let i=0;i<5;i++){ const s4 = rm(kc, new THREE.SphereGeometry(.028,6,4), new THREE.MeshBasicMaterial({color:0xfff4e0, transparent:true, opacity:0, depthWrite:false}), c.x, .74, c.z); s4.castShadow = false; s4.userData.ph = i/5 + ci*.13; c.steam.push(s4); } });
       ROOM.steam = []; const sm = new THREE.MeshBasicMaterial({color:0xf3e6c8, transparent:true, opacity:.3, depthWrite:false});
       for (let i=0;i<6;i++){ const s3 = rm(kc, new THREE.SphereGeometry(.04,6,4), sm.clone(), -.06, 1, 0); s3.castShadow = false; s3.userData.ph = i/6; ROOM.steam.push(s3); } }
+    // the fridge against the side wall: cream enamel, chrome handles, this month's papers held up with magnets
+    { const fr = pivot(P, -5.8, .64, -4.78); fr.rotation.y = Math.PI/2; ROOM.fridge = fr; const en = rmat(0xf1e4c4, {roughness:.35, flatShading:false});
+      rm(fr, new THREE.BoxGeometry(.8, 1.78, .64), en, 0, .89, 0);
+      const cap = rm(fr, new THREE.CylinderGeometry(.32, .32, .8, 20, 1, false, 0, Math.PI), en, 0, 1.78, 0); cap.rotation.z = Math.PI/2; cap.scale.set(.32, 1, 1);
+      rm(fr, new THREE.BoxGeometry(.8, .02, .02), rmat(0xb8ae94), 0, 1.3, .325); rm(fr, new THREE.BoxGeometry(.78, .06, .6), rmat(0x2a2a30), 0, .03, .01);
+      for (const [y, h] of [[1.52, .3], [.95, .5]]) rm(fr, new THREE.BoxGeometry(.04, h, .05), chromeK, .33, y, .35);
+      const paper = (lines, col, w, h, x, y, rz, mag) => { const c = document.createElement('canvas'); c.width = 256; c.height = Math.round(256*h/w); const g = c.getContext('2d');
+        g.fillStyle = '#fbf5e6'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = col; g.fillRect(0, 0, c.width, 30);
+        g.fillStyle = '#101a46'; g.textAlign = 'center'; g.font = 'bold 22px Georgia'; g.fillText(lines[0], 128, 22);
+        g.fillStyle = '#5a5a6a'; for (let i = 0; i < 6; i++) g.fillRect(28, 52 + i*24, 200 - (i%3)*40, 5);
+        if (lines[1]){ g.fillStyle = '#101a46'; g.font = 'bold 26px Georgia'; g.fillText(lines[1], 128, c.height - 22); }
+        const m = rm(fr, new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c), roughness:.9}), x, y, .334); m.rotation.z = rz; m.castShadow = false;
+        const mg = rm(fr, new THREE.CylinderGeometry(.028, .028, .025, 12), rmat(mag, {roughness:.3}), x - w*.36, y + h*.42, .345); mg.rotation.x = Math.PI/2; };
+      paper(['THIS MONTH', FRIDGE.month.split(' ')[0].toUpperCase()], '#f2a93b', .34, .2, -.08, 1.52, .04, 0xe8502e);
+      paper(['GRANTS'], '#f2a93b', .3, .36, -.17, 1.02, -.06, 0x1f3f8a);
+      paper(['EVENTS'], '#ff6fa8', .3, .36, .15, 1.04, .05, 0xf2a93b);
+      paper(['FESTIVALS'], '#8fd6d0', .3, .36, -.16, .58, .04, 0xff6fa8);
+      paper(['ARTISTS'], '#b79ad8', .3, .36, .15, .6, -.05, 0x6f9c4a); }
     // open shelves with jars, and herbs drying from a rod
     [2.45, 2.95].forEach((y,row) => { rm(P, new THREE.BoxGeometry(4.4,.05,.3), rmat(0x8a5a3a), -3.6, y, -5.92);
       for (let i=0;i<9;i++){ const jx = -5.6 + i*.48 + (row*.2); const c = [0xf2a93b,0xe8502e,0x8fd6d0,0xff6fa8,0x6f9c4a,0xf3e6c8][(i+row*2)%6];
@@ -2262,6 +2324,7 @@ document.getElementById('goBtn').onclick = () => {
   for (let i = hitList.length - 1; i >= 0; i--) if (hitList[i].userData.key === 'musicwall'){ hitList[i].userData.key = null; hitList.splice(i, 1); } // the instruments are just to look at
   register('couch', ROOM.couch, new THREE.Vector3(2.6, 1.95, -2.4), [[2.62,1.72,-2.25],[2.06,1.85,-5.0]]); spots.couch.inside = true; spots.couch.noShift = true;
   register('stove', ROOM.stove, new THREE.Vector3(-3.6, 2.15, -5.4), [[-2.7,2.45,-2.7],[-3.6,1.5,-5.4]]); spots.stove.inside = true;
+  register('fridge', ROOM.fridge, new THREE.Vector3(-5.5, 2.75, -4.78), [[-2.75,2.0,-4.95],[-5.6,1.4,-5.5]]); spots.fridge.inside = true;
   register('coffee', ROOM.coffee, new THREE.Vector3(-1.85, 2.0, -5.6), [[-1.75,2.3,-3.35],[-1.05,1.55,-5.6]]); spots.coffee.anchorIn = new THREE.Vector3(-1.3, 2.05, -5.6); spots.coffee.inside = true;
   ROOM.pour.cups.forEach((c,i) => c.g.traverse(m => { if (m.isMesh) m.userData.key = 'cup' + i; }));
   [ROOM.chop.onion, ROOM.chop.board].forEach(m => { m.userData.key = 'onion'; hitList.push(m); });
@@ -2451,7 +2514,26 @@ document.getElementById('goBtn').onclick = () => {
     const off = camera.position.clone().sub(controls.target), pol = Math.atan2(Math.hypot(off.x, off.z), off.y) - .02;
     controls.minPolarAngle = front ? Math.max(L.minP ?? .5, Math.min(NM_MINP, pol)) : (L.minP ?? .5); controls.maxPolarAngle = L.maxP ?? 1.5; };
   const inHouse = (p) => p.z < 0 && p.z > -6.2 && Math.abs(p.x) < 6.2, behind = (p) => !inHouse(p) && p.z < -.5;
-  function flyTo(pos, tgt, limits, done, via){
+  // a glide: lift off, ride high and easy with a gentle bank, then come in low and settle, like a gull landing
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const BACK_OUT = () => [V3(-.4, 1.75, -5.0), V3(-.4, 1.75, -6.15), V3(-.4, 1.9, -7.4)];
+  const shouldGlide = (a, p) => Math.hypot(p.x - a.x, p.z - a.z) > 28 && (a.z < -30 || p.z < -30 || a.y < -5 || p.y < -5);
+  const glideVia = (a, p, tail = []) => {
+    const pre = []; let s0 = a.clone();
+    if (s0.y < -5){ pre.push(V3(0, -19, -84.4), V3(0, -9, -84), V3(0, 1.5, -84), V3(0, 8, -79)); } // back up the archive stair first
+    else if (inHouse(s0)) pre.push(...BACK_OUT(), V3(-.4, 2.6, -9.6)); // walk out the back door, then lift off
+    if (pre.length) s0 = pre[pre.length - 1];
+    const end = tail.length ? tail[0] : p, dx = end.x - s0.x, dz = end.z - s0.z, dist = Math.max(1, Math.hypot(dx, dz));
+    const ux = dx/dist, uz = dz/dist, nx = -uz, nz = ux, cruise = Math.max(s0.y, end.y) + Math.min(11, 5 + dist*.11), sway = Math.min(6, dist*.07);
+    const pts = [...pre, V3(s0.x + ux*3, s0.y + 2.4, s0.z + uz*3)];
+    [.28, .52, .74].forEach((f, i) => { const sw = Math.sin(f*Math.PI*2)*sway, y = i < 2 ? cruise : cruise - (cruise - end.y)*.3;
+      pts.push(V3(s0.x + dx*f + nx*sw, y, s0.z + dz*f + nz*sw)); });
+    pts.push(V3(end.x - ux*8, end.y + 5, end.z - uz*8));
+    return pts.concat(tail); };
+  const landGlow = document.getElementById('landGlow');
+  const glowLand = () => { landGlow.classList.add('on'); setTimeout(() => landGlow.classList.remove('on'), 420); };
+  const endTween = () => { if (tween && tween.fov0){ camera.fov = tween.fov0; camera.updateProjectionMatrix(); } };
+  function flyTo(pos, tgt, limits, done, via, opts){
     const a = camera.position.clone(), pts = [a];
     if (via){ pts.push(...via); } else {
     const IN_D = new THREE.Vector3(0, 1.8, -1.1), OUT_D = new THREE.Vector3(0, 1.8, 1.9), side = (p) => new THREE.Vector3(Math.sign(p.x || 1)*9, 3.6, 3.5);
@@ -2462,19 +2544,29 @@ document.getElementById('goBtn').onclick = () => {
     pts.push(pos.clone());
     setLimits({minD:0, maxD:Infinity, minA:-Infinity, maxA:Infinity, minP:0, maxP:Math.PI}); pendingLimits = limits || OUT_LIMITS;
     const curve = pts.length > 2 ? new THREE.CatmullRomCurve3(pts) : null;
-    tween = {p0:a.clone(), t0:controls.target.clone(), p1:pos.clone(), t1:tgt.clone(), curve, done, s:performance.now(), d:curve ? 1000 + pts.length*450 : 1100}; }
+    endTween();
+    tween = {p0:a.clone(), t0:controls.target.clone(), p1:pos.clone(), t1:tgt.clone(), curve, done, s:performance.now(), d:curve ? 1000 + pts.length*450 : 1100};
+    if (opts && curve){ // walk or glide: even pace along the path, eyes on the way ahead, then turn to the view as you arrive
+      const len = curve.getLength(); tween.ahead = true; tween.land = opts.land ?? .7; tween.head = null;
+      tween.d = Math.min(opts.max ?? 12000, Math.max(opts.min ?? 3000, len/(opts.speed ?? 9)*1000));
+      if (opts.glide){ tween.fov0 = camera.fov; tween.glide = true; tween.glow = opts.glow !== false; } } }
   flyToMap = (key='wellerman') => { const [p, t] = ROOM.mapView; flyTo(new THREE.Vector3(...p), new THREE.Vector3(...t), {look:true, minP:.02}, () => { afterMapClose = () => focusSpot('songs'); openMap(key); }); };
   focusSpot = (key) => {
     const deep = camera.position.y < -5;
-    if (!key){ if (deep) flyTo(HOME_POS, HOME_T, undefined, null, [[0,-19,-84.4],[0,-9,-84],[0,1.5,-84],[0,8,-74],[0,14,-30]].map(v => new THREE.Vector3(...v))); else flyTo(HOME_POS, HOME_T); return; }
+    const GLIDE = {glide:true, speed:10, min:5200, max:11500, land:.8};
+    if (!key){ if (shouldGlide(camera.position, HOME_POS)) flyTo(HOME_POS, HOME_T, undefined, null, glideVia(camera.position, HOME_POS), GLIDE); else flyTo(HOME_POS, HOME_T); return; }
     const v = spots[key].view; const p = new THREE.Vector3(...v[0]), t = new THREE.Vector3(...v[1]);
-    if (spots[key].inside){ if (mobile && !spots[key].noShift) t.y -= .3; if (mobile && spots[key].noShift) t.y += .15; flyTo(p, t, IN_LIMITS, null, spots[key].via ? (deep ? [] : spots[key].via.map(v => new THREE.Vector3(...v))) : (deep ? [[0,-19,-84.4],[0,-9,-84],[0,1.5,-84],[0,8,-74]].map(v => new THREE.Vector3(...v)) : undefined)); if (spots[key].hit) spots[key].hit(); return; }
+    if (spots[key].inside){ if (mobile && !spots[key].noShift) t.y -= .3; if (mobile && spots[key].noShift) t.y += .15;
+      if (spots[key].via && !deep && shouldGlide(camera.position, p)){ flyTo(p, t, IN_LIMITS, null, glideVia(camera.position, p, spots[key].via.map(v => new THREE.Vector3(...v))), {...GLIDE, land:.9}); if (spots[key].hit) spots[key].hit(); return; }
+      if (deep && !spots[key].via && shouldGlide(camera.position, p)){ flyTo(p, t, IN_LIMITS, null, glideVia(camera.position, p), GLIDE); if (spots[key].hit) spots[key].hit(); return; }
+      flyTo(p, t, IN_LIMITS, null, spots[key].via ? (deep ? [] : spots[key].via.map(v => new THREE.Vector3(...v))) : (deep ? [[0,-19,-84.4],[0,-9,-84],[0,1.5,-84],[0,8,-74]].map(v => new THREE.Vector3(...v)) : undefined)); if (spots[key].hit) spots[key].hit(); return; }
     if (mobile){ p.sub(t).multiplyScalar(1.35).add(t); t.y -= .5; }
     else { const side = new THREE.Vector3().subVectors(p, t).cross(new THREE.Vector3(0,1,0)).normalize().multiplyScalar(-.4); t.add(side); p.add(side); } // nudge left; the card sits beside the object
     const lim = spots[key].wide ? {minD:3, maxD:60, minA:-Infinity, maxA:Infinity, minP:.25, maxP:1.5} : undefined;
-    if (key === 'backporch' && inHouse(camera.position)){ // walk straight out the back door
+    if (key === 'backporch' && inHouse(camera.position)){ // walk out the back door facing forward, down the steps, then turn to look back at the porch
       BACK.doorTo = 1; click();
-      flyTo(p, t, lim, () => setTimeout(() => { BACK.doorTo = 0; }, 400), [new THREE.Vector3(-.4, 1.75, -5.0), new THREE.Vector3(-.4, 1.75, -6.15), new THREE.Vector3(-.4, 1.9, -7.4)]); return; }
+      flyTo(p, t, lim, () => setTimeout(() => { BACK.doorTo = 0; }, 400), [...BACK_OUT(), V3(-.5, 1.8, -9.8), V3(-3.4, 2.7, -13.4)], {speed:3.4, min:3600, max:6500, land:.62}); return; }
+    if (shouldGlide(camera.position, p)){ flyTo(p, t, lim, null, glideVia(camera.position, p), GLIDE); if (spots[key].hit) spots[key].hit(); return; }
     flyTo(p, t, lim, null, deep ? [[0,-19,-84.4],[0,-9,-84],[0,1.5,-84],[0,8,-74]].map(v => new THREE.Vector3(...v)) : undefined); if (spots[key].hit) spots[key].hit();
   };
 
@@ -2496,7 +2588,8 @@ document.getElementById('goBtn').onclick = () => {
     const enter = (key) => { let fired = false, w = null; const go = () => { if (fired) return; fired = true; clearInterval(w);
         fade(() => { tween = null; setLimits(FREE); camera.position.copy(L(0, 3.0, 14.4)); controls.target.copy(L(0, 3.0, 8)); inside(key); }); };
       const a = camera.position, near = a.distanceTo(DOOR[0]) < 9;
-      flyTo(DOOR[0], DOOR[1], IN_LIMITS, go, near ? [] : [new THREE.Vector3(-13, 6.5, -34), new THREE.Vector3(-19.5, 3, -39)]);
+      if (!near && shouldGlide(a, DOOR[0])) flyTo(DOOR[0], DOOR[1], IN_LIMITS, go, glideVia(a, DOOR[0]), {glide:true, glow:false, speed:10, min:5200, max:11500, land:.85});
+      else flyTo(DOOR[0], DOOR[1], IN_LIMITS, go, near ? [] : [new THREE.Vector3(-13, 6.5, -34), new THREE.Vector3(-19.5, 3, -39)]);
       w = setInterval(() => { if (!tween) go(); }, 200); };
     const leave = (key) => fade(() => { tween = null; setLimits(FREE); camera.position.copy(DOOR[0]); controls.target.copy(DOOR[1]); base(key); });
     const base = focusSpot;
@@ -2513,7 +2606,7 @@ document.getElementById('goBtn').onclick = () => {
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null, hoverKey = null;
   const canvas = renderer.domElement;
   function pick(e){ const r = canvas.getBoundingClientRect(); ptr.set((e.clientX-r.left)/r.width*2-1, -((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(ptr, camera); const h = ray.intersectObjects(hitList, false)[0]; return h ? h.object.userData.key : null; }
-  canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; if (tween){ camera.position.copy(tween.p1); controls.target.copy(tween.t1); tween = null; if (pendingLimits){ setLimits(pendingLimits); pendingLimits = null; } } });
+  canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; if (tween){ endTween(); camera.position.copy(tween.p1); controls.target.copy(tween.t1); tween = null; if (pendingLimits){ setLimits(pendingLimits); pendingLimits = null; } } });
   canvas.addEventListener('pointerup', e => { if (!down) return; const moved = Math.hypot(e.clientX-down[0], e.clientY-down[1]); down = null; if (moved > 6) return; const k = pick(e); if (k === 'exit') goOutside(); else if (k === 'tvnext' || k === 'tvprev') tvSkip(k === 'tvnext' ? 1 : -1); else if (k === 'teacup0' || k === 'teacup1'){ const c = ROOM.tea.cups[+k[6]]; if (c.fill.visible && c.fill.position.y > c.hotY && ROOM.tea.s < 0) drinkCup(c); else if (current !== 'tea') openSpot('tea'); else pourTea(); } else if (k === 'cup0' || k === 'cup1'){ const c = ROOM.pour.cups[+k[3]]; if (c.fill.visible && c.fill.position.y > c.hotY && ROOM.pour.s < 0) drinkCup(c); else if (current !== 'coffee') openSpot('coffee'); else repour(); } else if (k === 'onion'){ if (LOCKED('stove')) openSpot('stove'); else chopOnion(); } else if (k && k.startsWith('hike')) YARD.hike(+k.slice(4)); else if (k && k.startsWith('walk')) YARD.walk(+k.slice(4)); else if (k && k.startsWith('siren') && k !== 'sirens') YARD.sitWithSiren(+k.slice(5)); else if (k === 'dog') YARD.petDog(); else if (k === 'toybox' || k === 'stick') YARD.throwStick(); else if (k === 'hen0' || k === 'hen1') YARD.cluck(+k[3]); else if (k === 'mappaper'){ if (current !== 'songs') openSpot('songs'); flyToMap('wellerman'); } else if (k) openSpot(k); });
   canvas.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const k = pick(e); if (k !== hoverKey){ hoverKey = k; canvas.classList.toggle('hovering', !!k); Object.entries(tags).forEach(([kk,t]) => t.classList.toggle('on', kk === k || kk === current)); } });
 
@@ -2549,7 +2642,17 @@ document.getElementById('goBtn').onclick = () => {
     if (!mazeEl.hidden){ requestAnimationFrame(frame); return; } // the corn maze is open: let the porch rest
     const t = clock.getElapsedTime(), m = reduce ? .25 : 1;
     skyU.t.value = t*m;
-    if (tween){ const k = Math.min(1, (performance.now()-tween.s)/tween.d), e = k<.5 ? 4*k*k*k : 1 - Math.pow(-2*k+2,3)/2;
+    if (tween && tween.ahead){ const tw = tween, k = Math.min(1, (performance.now()-tw.s)/tw.d), e = (1 - Math.cos(Math.PI*k))/2;
+      camera.position.copy(tw.curve.getPointAt(e));
+      const tg = tw.curve.getTangentAt(Math.min(e, .999)), h = Math.hypot(tg.x, tg.z);
+      if (h > .2 || !tw.head) tw.head = new THREE.Vector2(tg.x, tg.z).normalize();
+      const pitch = Math.max(-1.15, Math.min(.3, Math.atan2(tg.y, Math.max(h, .001)) - (tw.glide ? .24 : 0))), c = Math.cos(pitch); // gliders look a little down at the land
+      const ahead = camera.position.clone().add(V3(tw.head.x*c, Math.sin(pitch), tw.head.y*c).multiplyScalar(3));
+      const sm = (a, b, x) => { const q = Math.min(1, Math.max(0, (x - a)/(b - a))); return q*q*(3 - 2*q); };
+      controls.target.copy(tw.t0).lerp(ahead, sm(0, .14, e)).lerp(tw.t1, sm(tw.land, 1, e));
+      if (tw.glide){ camera.fov = tw.fov0 + 7*Math.sin(Math.PI*e); camera.updateProjectionMatrix(); }
+      if (k >= 1){ const dn = tw.done; endTween(); tween = null; if (pendingLimits){ setLimits(pendingLimits); pendingLimits = null; } if (tw.glow) glowLand(); if (dn) dn(); } }
+    else if (tween){ const k = Math.min(1, (performance.now()-tween.s)/tween.d), e = k<.5 ? 4*k*k*k : 1 - Math.pow(-2*k+2,3)/2;
       if (tween.curve) camera.position.copy(tween.curve.getPoint(e));
       else camera.position.lerpVectors(tween.p0, tween.p1, e);
       controls.target.lerpVectors(tween.t0, tween.t1, e); if (k >= 1){ const dn = tween.done; tween = null; if (pendingLimits){ setLimits(pendingLimits); pendingLimits = null; } if (dn) dn(); } }
