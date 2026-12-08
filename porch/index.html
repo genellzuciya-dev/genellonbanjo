@@ -655,6 +655,7 @@ let AC = null, master = null, soundOn = true, crickets = null;
 function audio(){
   if (!AC){ try { AC = new (window.AudioContext||window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .9; master.connect(AC.destination); } catch(e){ return null; } }
   if (AC.state === 'suspended') AC.resume();
+  decodeBanjo();
   return AC;
 }
 function pluck(freq, when=0, vol=.5, bright=.5, dest=null){
@@ -670,17 +671,38 @@ function pluck(freq, when=0, vol=.5, bright=.5, dest=null){
   const f = ac.createBiquadFilter(); f.type = 'peaking'; f.frequency.value = 2400; f.gain.value = 6; f.Q.value = .8; // the banjo head's bright pop
   src.connect(f).connect(g).connect(dest || master); src.start(ac.currentTime + when);
 }
+/* ===== Real banjo: Genell's own recorded notes (clawhammer strikes, plus the 5th-string thumb note) =====
+   The files download as soon as the page opens and get decoded on the first tap, so they are ready
+   by the time the welcome ditty plays. Any note between recordings is pitched from the nearest one;
+   if a file hasn't arrived, the old plucked-string sound fills in. */
+const BANJO_NOTES = {50:'bj_claw_50', 55:'bj_claw_55', 60:'bj_claw_60', 62:'bj_claw_62', 65:'bj_claw_65', 67:'bj_thumb_67'}; // MIDI note: file
+const banjoRaw = {}, banjoBuf = {};
+Object.entries(BANJO_NOTES).forEach(([m, n]) => fetch('audio/banjo/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b){ banjoRaw[m] = b; decodeBanjo(); } }).catch(() => {}));
+function decodeBanjo(){
+  if (!AC) return;
+  Object.keys(banjoRaw).forEach(m => { const raw = banjoRaw[m]; delete banjoRaw[m]; try { AC.decodeAudioData(raw, b => { banjoBuf[m] = b; }, () => {}); } catch(e){} });
+}
+function playBanjo(freq, when, vol, dest){
+  const ac = audio(); if (!ac || !soundOn) return true;
+  const want = 69 + 12*Math.log2(freq/440); let best = null, bd = 99;
+  for (const m in banjoBuf){ const d = Math.abs(want - m); if (d < bd){ bd = d; best = m; } }
+  if (best === null || bd > 3) return false;
+  const src = ac.createBufferSource(); src.buffer = banjoBuf[best]; src.playbackRate.value = Math.pow(2, (want - best)/12);
+  const g = ac.createGain(); g.gain.value = vol; src.connect(g).connect(dest || master); src.start(ac.currentTime + when);
+  return true;
+}
 const DC = {g:392.0, C:130.81, G:196.0, c:261.63, d:293.66}; // Double C: gCGCD
 function bumDitty(){
   const ac = audio(); if (!ac || !soundOn) return;
   // Soft welcome: the ditty runs through its own quiet bus that eases in, with the top end rounded off so it never blasts
   const bus = ac.createGain(), soft = ac.createBiquadFilter(), now = ac.currentTime;
-  soft.type = 'lowpass'; soft.frequency.value = 2600; soft.Q.value = .5;
+  soft.type = 'lowpass'; soft.frequency.value = 4200; soft.Q.value = .5; // high enough to keep the real banjo's ring
   bus.gain.setValueAtTime(.14, now); bus.gain.linearRampToValueAtTime(.3, now + .7);
   bus.connect(soft).connect(master);
-  const t = .28; const strum = (w) => { [DC.d, DC.c, DC.G].forEach((f,i) => pluck(f, w + i*.018, .22, .55, bus)); };
+  const note = (f, w, v, bright) => { if (!playBanjo(f, w, v*1.4, bus)) pluck(f, w, v, bright, bus); };
+  const t = .28; const strum = (w) => { [DC.G, DC.c, DC.d].forEach((f,i) => note(f, w + i*.018, .22, .55)); }; // brush down across the 3rd, 2nd and 1st strings
   const seq = [[DC.c,0],[null,1],[DC.g,1.5],[DC.d,2],[null,3],[DC.g,3.5],[DC.c*2/1.5,4],[null,5],[DC.g,5.5],[DC.c,6],[null,7],[DC.g,7.5]];
-  seq.forEach(([f,b]) => { if (f) pluck(f, b*t, b%2 ? .3 : .45, .4, bus); else strum(b*t); });
+  seq.forEach(([f,b]) => { if (f) note(f, b*t, b%2 ? .3 : .45, .4); else strum(b*t); });
 }
 function startCrickets(){
   const ac = audio(); if (!ac || crickets) return;
