@@ -2546,7 +2546,7 @@ document.getElementById('goBtn').onclick = () => {
     else if (inHouse(s0)) pre.push(...BACK_OUT(), V3(-.4, 2.6, -9.6)); // walk out the back door, then lift off
     if (pre.length) s0 = pre[pre.length - 1];
     const end = tail.length ? tail[0] : p, dx = end.x - s0.x, dz = end.z - s0.z, dist = Math.max(1, Math.hypot(dx, dz));
-    const ux = dx/dist, uz = dz/dist, nx = -uz, nz = ux, cruise = Math.max(s0.y, end.y) + Math.min(11, 5 + dist*.11), sway = Math.min(6, dist*.07);
+    const ux = dx/dist, uz = dz/dist, nx = -uz, nz = ux, cruise = Math.max(s0.y, end.y) + (end.y > 12 ? 3 : Math.min(11, 5 + dist*.11)), sway = Math.min(6, dist*.07);
     const pts = [...pre, V3(s0.x + ux*3, s0.y + 2.4, s0.z + uz*3)];
     [.28, .52, .74].forEach((f, i) => { const sw = Math.sin(f*Math.PI*2)*sway, y = i < 2 ? cruise : cruise - (cruise - end.y)*.3;
       pts.push(V3(s0.x + dx*f + nx*sw, y, s0.z + dz*f + nz*sw)); });
@@ -2568,8 +2568,9 @@ document.getElementById('goBtn').onclick = () => {
     const curve = pts.length > 2 ? new THREE.CatmullRomCurve3(pts) : null;
     endTween();
     tween = {p0:a.clone(), t0:controls.target.clone(), p1:pos.clone(), t1:tgt.clone(), curve, done, s:performance.now(), d:curve ? 1000 + pts.length*450 : 1100};
+    { const turn = tween.t0.clone().sub(a).angleTo(tgt.clone().sub(pos))*180/Math.PI; tween.d = Math.max(tween.d, Math.min(2600, 800 + turn*9)); } // a big turn gets a little more time
     if (opts && curve){ // walk or glide: even pace along the path, eyes on the way ahead, then turn to the view as you arrive
-      const len = curve.getLength(); tween.ahead = true; tween.land = opts.land ?? .7; tween.head = null;
+      const len = curve.getLength(); tween.ahead = true; tween.land = opts.land ?? .7; tween.head = null; tween.look = Math.min(.12, 6/Math.max(len, 1));
       tween.d = Math.min(opts.max ?? 12000, Math.max(opts.min ?? 3000, len/(opts.speed ?? 9)*1000));
       if (opts.glide){ tween.fov0 = camera.fov; tween.glide = true; tween.glow = opts.glow !== false; } } }
   flyToMap = (key='wellerman') => { const [p, t] = ROOM.mapView; flyTo(new THREE.Vector3(...p), new THREE.Vector3(...t), {look:true, minP:.02}, () => { afterMapClose = () => focusSpot('songs'); openMap(key); }); };
@@ -2664,20 +2665,36 @@ document.getElementById('goBtn').onclick = () => {
     if (!mazeEl.hidden){ requestAnimationFrame(frame); return; } // the corn maze is open: let the porch rest
     const t = clock.getElapsedTime(), m = reduce ? .25 : 1;
     skyU.t.value = t*m;
-    if (tween && tween.ahead){ const tw = tween, k = Math.min(1, (performance.now()-tw.s)/tw.d), e = (1 - Math.cos(Math.PI*k))/2;
+    if (tween && tween.ahead){ const tw = tween, now = performance.now(), k = Math.min(1, (now-tw.s)/tw.d), e = (1 - Math.cos(Math.PI*k))/2;
       camera.position.copy(tw.curve.getPointAt(e));
-      const tg = tw.curve.getTangentAt(Math.min(e, .999)), h = Math.hypot(tg.x, tg.z);
-      if (h > .2 || !tw.head) tw.head = new THREE.Vector2(tg.x, tg.z).normalize();
-      const pitch = Math.max(-1.15, Math.min(.3, Math.atan2(tg.y, Math.max(h, .001)) - (tw.glide ? .24 : 0))), c = Math.cos(pitch); // gliders look a little down at the land
-      const ahead = camera.position.clone().add(V3(tw.head.x*c, Math.sin(pitch), tw.head.y*c).multiplyScalar(3));
+      /* Eyes lead the way: aim at a point a little further along the path (about 6 m), not the instant tangent,
+         so a climb, a stair or a turn is seen coming. Gliders always look a little down at the land, never up at
+         empty sky, and the eyes ease toward where they want to look instead of snapping. */
+      const la = tw.curve.getPointAt(Math.min(1, e + tw.look)).sub(camera.position);
+      if (la.lengthSq() < 1e-4) la.copy(tw.curve.getTangentAt(Math.min(e, .999)));
+      const h = Math.hypot(la.x, la.z);
+      if (h > .25*la.length() || !tw.head) tw.head = new THREE.Vector2(la.x, la.z).normalize();
+      const raw = Math.atan2(la.y, Math.max(h, .001));
+      const pitch = tw.glide ? Math.max(-.9, Math.min(-.12, raw - .24)) : Math.max(-1.0, Math.min(.15, raw)), c = Math.cos(pitch);
+      const want = V3(tw.head.x*c, Math.sin(pitch), tw.head.y*c);
+      const dt = Math.min(.05, Math.max(0, (now - (tw.lastT ?? now))/1000)); tw.lastT = now;
+      if (!tw.dir) tw.dir = tw.t0.clone().sub(tw.p0).normalize(); tw.dir.lerp(want, 1 - Math.exp(-dt/.4)).normalize();
       const sm = (a, b, x) => { const q = Math.min(1, Math.max(0, (x - a)/(b - a))); return q*q*(3 - 2*q); };
-      controls.target.copy(tw.t0).lerp(ahead, sm(0, .14, e)).lerp(tw.t1, sm(tw.land, 1, e));
+      // arriving: turn the eyes along an arc to the final view (blending directions, not far and near points, so nothing whips round)
+      if (!tw.d1){ tw.d1 = tw.t1.clone().sub(tw.p1); tw.L1 = tw.d1.length(); tw.d1.normalize(); tw.L0 = Math.max(3, tw.t0.distanceTo(tw.p0)); }
+      const w = sm(tw.land - .22, 1, e), dir = new THREE.Vector3();
+      { const q = new THREE.Quaternion().setFromUnitVectors(tw.dir, tw.d1), qe = new THREE.Quaternion().slerp(q, w); dir.copy(tw.dir).applyQuaternion(qe); }
+      const dist = (1 - sm(0, .2, e))*tw.L0 + sm(0, .2, e)*3; // the look point slides in from the old view's distance
+      controls.target.copy(camera.position).addScaledVector(dir, dist + (tw.L1 - dist)*w);
       if (tw.glide){ camera.fov = tw.fov0 + 7*Math.sin(Math.PI*e); camera.updateProjectionMatrix(); }
       if (k >= 1){ const dn = tw.done; endTween(); tween = null; if (pendingLimits){ setLimits(pendingLimits); pendingLimits = null; } if (tw.glow) glowLand(); if (dn) dn(); } }
     else if (tween){ const k = Math.min(1, (performance.now()-tween.s)/tween.d), e = k<.5 ? 4*k*k*k : 1 - Math.pow(-2*k+2,3)/2;
       if (tween.curve) camera.position.copy(tween.curve.getPoint(e));
       else camera.position.lerpVectors(tween.p0, tween.p1, e);
-      controls.target.lerpVectors(tween.t0, tween.t1, e); if (k >= 1){ const dn = tween.done; tween = null; if (pendingLimits){ setLimits(pendingLimits); pendingLimits = null; } if (dn) dn(); } }
+      if (!tween.q){ const d0 = tween.t0.clone().sub(tween.p0), d1 = tween.t1.clone().sub(tween.p1); tween.L0 = d0.length(); tween.L1 = d1.length();
+        tween.d0 = d0.normalize(); tween.q = new THREE.Quaternion().setFromUnitVectors(tween.d0, d1.normalize()); }
+      const qe = new THREE.Quaternion().slerp(tween.q, e); // turn smoothly from the old view to the new one
+      controls.target.copy(camera.position).addScaledVector(tween.d0.clone().applyQuaternion(qe), tween.L0 + (tween.L1 - tween.L0)*e); if (k >= 1){ const dn = tween.done; tween = null; if (pendingLimits){ setLimits(pendingLimits); pendingLimits = null; } if (dn) dn(); } }
     if (tween || current || looking) viewSlide = 0;
     else { // zooming way out slides the view back so the whole property, corn to woods, fits on screen; zooming back in undoes only that slide
       const cd = camera.position.distanceTo(controls.target), k = Math.min(1, Math.max(0, (cd - 24)/22)), next = viewSlide + ((-30 - HOME_T.z)*k - viewSlide)*.06, dz = next - viewSlide;
