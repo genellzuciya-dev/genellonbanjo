@@ -725,7 +725,9 @@ html,body{overflow-x:clip}
 .app-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
 .btn-inkline{border-color:var(--ink);color:var(--ink)}
 .btn-inkline:hover{background:rgba(11,20,48,.07)}
-.btn-patreon .pt-logo{width:1.4em;height:1.4em;flex:none}
+.btn-patreon .pt-logo{width:2.4em;height:2.4em;margin:-.5em 0;flex:none;display:block;animation:cupBob 3.2s ease-in-out infinite;transform-origin:50% 90%}
+.btn-patreon:hover .pt-logo{animation-duration:1.1s}
+@media (prefers-reduced-motion:reduce){.btn-patreon .pt-logo{animation:none}}
 .btn-patreon .pt-txt{display:flex;flex-direction:column;line-height:1.25;text-align:left}
 .btn-patreon .pt-txt small{font-size:.64rem;font-weight:700;letter-spacing:.08em;opacity:.85}
 @media (max-width:860px){.apps-grid{grid-template-columns:1fr}.app-card{box-shadow:7px 7px 0 var(--marigold);margin-right:8px}}
@@ -796,7 +798,7 @@ html,body{overflow-x:clip}
         <h2 class="porch-title">Welcome to the <em>virtual porch.</em></h2>
         <p class="lede">Walk around, meet the folks on the porch, pour yourself a cup of tea or coffee, and see where your curiosity leads you.</p>
         <p class="lede">The virtual porch was kicked off in September 2026, and I plan to keep expanding the interactive games and areas for learning, playing music and storytelling. There's even a virtual market and a kitchen with shared recipes!</p>
-        <div class="ctas"><a class="btn btn-poppy" href="/porch/">Step onto the virtual porch</a><a class="btn btn-line btn-patreon" href="https://www.patreon.com/c/genellonbanjo/membership" target="_blank" rel="noopener" aria-label="Support the virtual porch and its resources: join Patreon"><svg class="pt-logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="9.5" r="6.5" fill="currentColor"/><rect x="3" y="3" width="3.6" height="18" fill="currentColor"/></svg><span class="pt-txt"><small>Support the virtual porch &amp; resources</small>Join Patreon</span></a></div>
+        <div class="ctas"><a class="btn btn-poppy" href="/porch/">Step onto the virtual porch</a><a class="btn btn-line btn-patreon" href="https://www.patreon.com/c/genellonbanjo/membership" target="_blank" rel="noopener" aria-label="Support the virtual porch and its resources: join Patreon"><svg class="pt-logo" viewBox="150 150 680 680" aria-hidden="true"><circle cx="490" cy="490" r="336" fill="#f2634d"/><rect x="299" y="288" width="72" height="387" fill="#0b1f33"/><circle cx="558" cy="433" r="145" fill="#fff"/></svg><span class="pt-txt"><small>Support the virtual porch &amp; resources</small>Join Patreon</span></a></div>
       </div>
       <a class="porch-world hero-porch-big" href="/porch/" aria-label="Step onto the virtual porch"><img src="img/virtual-porch.jpg" width="1600" height="900" alt="The 3D Virtual Porch: a teal house at dusk with deep blue porch posts, string lights, a banjo player on the front steps and cats on the rail."><span class="tap">Tap to explore</span></a>
     </div>
@@ -1037,7 +1039,7 @@ html,body{overflow-x:clip}
         </div>
         <div class="song-links">
           <a class="btn btn-poppy" href="/porch/">Step onto the virtual porch</a>
-          <a class="btn btn-line btn-patreon" href="https://www.patreon.com/c/genellonbanjo/membership" target="_blank" rel="noopener"><svg class="pt-logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="9.5" r="6.5" fill="currentColor"/><rect x="3" y="3" width="3.6" height="18" fill="currentColor"/></svg>Join Patreon</a>
+          <a class="btn btn-line btn-patreon" href="https://www.patreon.com/c/genellonbanjo/membership" target="_blank" rel="noopener"><svg class="pt-logo" viewBox="150 150 680 680" aria-hidden="true"><circle cx="490" cy="490" r="336" fill="#f2634d"/><rect x="299" y="288" width="72" height="387" fill="#0b1f33"/><circle cx="558" cy="433" r="145" fill="#fff"/></svg>Join Patreon</a>
         </div>
       </div>
 
