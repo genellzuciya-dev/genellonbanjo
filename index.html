@@ -704,6 +704,14 @@ html,body{overflow-x:clip}
 @keyframes steamUp{0%{opacity:0;transform:translateY(10px)}35%{opacity:.95}100%{opacity:0;transform:translateY(-14px)}}
 @media (prefers-reduced-motion:reduce){.tipcup svg,.tipcup .steam path{animation:none}}
 @media (max-width:860px){.tipcup,.tipcup:hover{transform:none}.tipcup{position:relative;right:auto;top:auto;justify-self:end;order:9;margin:4px -14px -4px 0;width:160px}.tipcup svg{width:160px}.app-icon{width:60px;height:60px;border-radius:14px}.tiptag{font-size:.55rem;padding:5px 10px}.tiptag b{font-size:.62rem}}
+.soon-shots{position:relative;background:var(--vat);border-bottom:2px solid var(--ink);border-radius:12px 12px 0 0}
+.soon-shots img{display:block;width:100%;height:auto;border-radius:12px 12px 0 0}
+.soon-stamp{position:absolute;z-index:2;right:clamp(-30px,-2vw,-12px);top:clamp(-34px,-2.4vw,-14px);width:clamp(84px,12vw,124px);aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;background:var(--poppy);color:var(--undyed);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-family:var(--mono);font-size:clamp(.6rem,1.2vw,.8rem);letter-spacing:.14em;text-transform:uppercase;transform:rotate(-12deg);line-height:1.2}
+.soon-stamp b{display:block;font-size:1.3em}
+.app-card.soon-card{box-shadow:10px 10px 0 var(--poppy)}
+.soon-list{margin:0;padding-left:1.1em;display:grid;gap:8px}
+.soon-list li::marker{color:var(--poppy)}
+.apps-grid{gap:44px}
 .app-card{background:#fff8ec;border:2px solid var(--ink);border-radius:14px;box-shadow:10px 10px 0 var(--marigold);display:grid}
 .app-card > img{display:block;width:100%;height:auto;background:var(--vat);border-bottom:2px solid var(--ink);border-radius:12px 12px 0 0}
 .app-title{display:flex;align-items:center;gap:18px}
@@ -717,6 +725,9 @@ html,body{overflow-x:clip}
 .app-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
 .btn-inkline{border-color:var(--ink);color:var(--ink)}
 .btn-inkline:hover{background:rgba(11,20,48,.07)}
+.btn-patreon .pt-logo{width:1.4em;height:1.4em;flex:none}
+.btn-patreon .pt-txt{display:flex;flex-direction:column;line-height:1.25;text-align:left}
+.btn-patreon .pt-txt small{font-size:.64rem;font-weight:700;letter-spacing:.08em;opacity:.85}
 @media (max-width:860px){.apps-grid{grid-template-columns:1fr}.app-card{box-shadow:7px 7px 0 var(--marigold);margin-right:8px}}
 
 /* ---------- header support button (NOV28) ---------- */
@@ -785,7 +796,7 @@ html,body{overflow-x:clip}
         <h2 class="porch-title">Welcome to the <em>virtual porch.</em></h2>
         <p class="lede">Walk around, meet the folks on the porch, pour yourself a cup of tea or coffee, and see where your curiosity leads you.</p>
         <p class="lede">The virtual porch was kicked off in September 2026, and I plan to keep expanding the interactive games and areas for learning, playing music and storytelling. There's even a virtual market and a kitchen with shared recipes!</p>
-        <div class="ctas"><a class="btn btn-poppy" href="/porch/">Step onto the virtual porch</a></div>
+        <div class="ctas"><a class="btn btn-poppy" href="/porch/">Step onto the virtual porch</a><a class="btn btn-line btn-patreon" href="https://www.patreon.com/c/genellonbanjo/membership" target="_blank" rel="noopener" aria-label="Support the virtual porch and its resources: join Patreon"><svg class="pt-logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="9.5" r="6.5" fill="currentColor"/><rect x="3" y="3" width="3.6" height="18" fill="currentColor"/></svg><span class="pt-txt"><small>Support the virtual porch &amp; resources</small>Join Patreon</span></a></div>
       </div>
       <a class="porch-world hero-porch-big" href="/porch/" aria-label="Step onto the virtual porch"><img src="img/virtual-porch.jpg" width="1600" height="900" alt="The 3D Virtual Porch: a teal house at dusk with deep blue porch posts, string lights, a banjo player on the front steps and cats on the rail."><span class="tap">Tap to explore</span></a>
     </div>
@@ -1026,6 +1037,7 @@ html,body{overflow-x:clip}
         </div>
         <div class="song-links">
           <a class="btn btn-poppy" href="/porch/">Step onto the virtual porch</a>
+          <a class="btn btn-line btn-patreon" href="https://www.patreon.com/c/genellonbanjo/membership" target="_blank" rel="noopener"><svg class="pt-logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="9.5" r="6.5" fill="currentColor"/><rect x="3" y="3" width="3.6" height="18" fill="currentColor"/></svg>Join Patreon</a>
         </div>
       </div>
 
@@ -1035,7 +1047,7 @@ html,body{overflow-x:clip}
   <section class="band undyed" id="apps" aria-labelledby="apps-title">
     <div class="wrap">
       <div class="head">
-        <p class="eyebrow">Free banjo apps</p>
+        <p class="eyebrow">Accessible banjo apps</p>
         <h2 id="apps-title">Tools for <em>the jam.</em></h2>
         <p>Apps I build for the old-time community, so more people can find a jam and come ready to play.</p>
       </div>
@@ -1073,6 +1085,34 @@ html,body{overflow-x:clip}
             <div class="app-actions">
               <a class="btn btn-ink" href="https://apps.apple.com/app/id6830488273" target="_blank" rel="noopener">Get it free on the App Store</a>
               <a class="btn btn-inkline" href="/banjo-jam-bud/support/">App support</a>
+            </div>
+          </div>
+        </article>
+        </div>
+        <div class="app-wrap">
+        <article class="app-card soon-card">
+          <div class="soon-shots">
+            <img src="img/banjo-porch-bud-screens.jpg" width="3200" height="1092" loading="lazy" alt="Five Banjo Porch BUD screens: the welcome porch, picking a tuning, humming a tune to start one, building A and B part chords, and the music theory wheel for a key.">
+            <span class="soon-stamp" aria-hidden="true">Coming<b>2027</b></span>
+          </div>
+          <div class="app-body">
+            <div class="app-title">
+              <img class="app-icon" src="img/banjo-porch-bud-icon.png" width="76" height="76" alt="Banjo Porch BUD app icon">
+              <div>
+                <p class="app-meta">iPhone · Coming in 2027</p>
+                <h3>Banjo Porch <em>BUD</em></h3>
+              </div>
+            </div>
+            <p>The practice and songwriting companion to Banjo Jam BUD. I spent a day in the studio recording about 200 samples of my own banjo, so every note you play in the app is a real banjo, not a synth.</p>
+            <ul class="soon-list">
+              <li><b>Porch Practice.</b> Scales for every tuning with a metronome, plus chord shapes to play along with.</li>
+              <li><b>Bum-Ditty Builder.</b> Pick your chords, build an A and B part, add a melody, or hum a tune that's on your mind and build from that.</li>
+              <li><b>Music theory built in.</b> See and hear the notes in every key and scale, and add your own tunings.</li>
+              <li><b>Take it with you.</b> Export your tunes as audio, tab, or a chord chart PDF.</li>
+            </ul>
+            <div class="app-actions">
+              <a class="btn btn-ink" href="#contact" onclick="var t=document.getElementById('bf-type');if(t)t.value='Banjo Porch BUD beta testing'">Beta test it: contact me</a>
+              <a class="btn btn-inkline" href="https://apps.apple.com/app/id6830488273" target="_blank" rel="noopener">Start with Banjo Jam BUD (free)</a>
             </div>
           </div>
         </article>
@@ -1117,6 +1157,7 @@ html,body{overflow-x:clip}
               <option>Festival or event</option>
               <option>Collaboration or Patreon</option>
               <option>Press or media</option>
+              <option>Banjo Porch BUD beta testing</option>
               <option>Something else</option>
             </select>
           </label>
