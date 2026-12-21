@@ -757,6 +757,15 @@ html,body{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){.navpat-svg{animation:none}}
 @media (max-width:1320px){.navpat{padding:4px;gap:0}.navpat-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @media (max-width:520px){.navpat-svg{width:36px;height:36px}}
+/* smaller support buttons in the top menu (Dec 20) */
+.navcup,.navpat{gap:8px;padding:3px 12px 3px 5px}
+.navcup-svg{width:34px;height:34px;padding:4px}
+.navpat-svg{width:32px;height:32px}
+.navcup-txt,.navpat-txt{font-size:.54rem;line-height:1.25}
+.navcup-txt b,.navpat-txt b{font-size:.68rem}
+@media (max-width:1320px){.navpat{padding:3px;gap:0}}
+@media (max-width:520px){.navcup{padding:3px 10px 3px 4px;gap:6px}.navcup-svg{width:30px;height:30px}.navpat-svg{width:30px;height:30px}.navcup-txt{font-size:.5rem}.navcup-txt b{font-size:.62rem}}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='13' fill='%2316285e' stroke='%23f2e8d2' stroke-width='2'/%3E%3Ccircle cx='15' cy='15' r='3' fill='%23f2a531'/%3E%3C/svg%3E">
 </head>
