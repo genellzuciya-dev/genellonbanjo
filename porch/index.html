@@ -128,6 +128,9 @@ header.top{position:fixed;top:14px;left:16px;right:16px;max-width:calc(100vw - 3
 .card .close{position:absolute;top:22px;right:14px;font:inherit;font-size:18px;line-height:1;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 .card .close:hover{border-color:var(--marigold);color:var(--marigold)}
 .acts{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.snap{max-width:300px;margin:4px auto 14px;padding:8px 8px 6px;background:#f6efe0;border-radius:3px;box-shadow:0 8px 18px -8px rgba(0,0,0,.6);transform:rotate(-1.5deg)}
+.snap img{display:block;width:100%;height:auto}
+.snap figcaption{font-size:11px;color:#3a2f4a;text-align:center;padding-top:6px;letter-spacing:.02em}
 .act{display:flex;justify-content:space-between;align-items:center;gap:10px;text-decoration:none;color:var(--indigo-0);background:var(--cream);border-radius:10px;padding:10px 12px;font-size:12px;font-weight:700;letter-spacing:.02em;border:0;font-family:inherit;cursor:pointer;text-align:left}
 .act span{font-weight:400;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;white-space:nowrap}
 .act:hover{background:var(--marigold)}
@@ -546,6 +549,7 @@ const SPOTS = {
       <div class="acts"><button class="act warm" type="button" id="teaBtn">Pour me a cup of tea<span>Then tap a cup to sip</span></button></div>`},
   cats: {name:'Porch cats', eyebrow:'On the rail', title:'Here, kitty kitty',
     body:()=>`<p>I grew up with about ten cats around at any time. My grandfather told me I had to come up with my own holler, so the cats would know I was outside with their food. These three come running when they hear it.</p>
+      <figure class="snap"><img src="/img/porch-cat-holler.jpg" width="900" height="829" alt="An old snapshot of a small tabby kitten sitting in the yard between two doors, looking up toward the camera."><figcaption>One of my cats, waiting for my holler</figcaption></figure>
       <div class="acts">${LINKS.catHoller ? `<button class="act" type="button" id="hollerBtn">Hear my cat holler<span>Play</span></button>` : act('Hear my cat holler', '', 'Recording soon')}</div>`},
   banjo: {name:'Gourd banjo', eyebrow:'On the wall', title:'The gourd banjo',
     body:()=>`<p>The banjo's story starts long before porches like this one, and I tell it on the main site.</p>
